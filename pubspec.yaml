@@ -1,0 +1,43 @@
+name: patta_shop
+description: Modern minimalist e-commerce app inspired by Patta design
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  get: ^4.6.6
+  get_storage: ^2.1.1
+
+  # Network
+  dio: ^5.4.0
+  
+  # UI & Design
+  google_fonts: ^8.0.0
+  flutter_svg: ^2.0.9
+  cached_network_image: ^3.3.0
+  carousel_slider: ^5.1.1
+  flutter_animate: ^4.3.0
+  shimmer: ^3.0.0
+  
+  # Utilities
+  intl: ^0.20.2
+  image_picker: ^1.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
