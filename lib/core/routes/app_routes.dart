@@ -2,6 +2,8 @@ class AppRoutes {
   // Home
   static const String home = '/';
   static const String search = '/search';
+
+  static const String shop = '/shop';
   
   // Auth
   static const String login = '/login';

@@ -1,5 +1,5 @@
 class ApiEndpoints {
-  static const String baseUrl = 'http://192.168.1.2:4000';
+  static const String baseUrl = 'http://192.168.1.125:4000';
 
   // ================= SETTINGS =================
   static const String settings = '$baseUrl/settings';
@@ -13,6 +13,12 @@ class ApiEndpoints {
   static const String verifyEmail = '$baseUrl/auth/verify-email';
   static const String googleLogin = '$baseUrl/auth/google-login';
   static const String facebookLogin = '$baseUrl/auth/facebook-login';
+
+  // ================= MENUS =================
+  static String getMenus({required String type}) =>
+      '$baseUrl/menus?type=$type';
+
+
 
   // ================= USER =================
   static const String getProfile = '$baseUrl/users/me/profile';

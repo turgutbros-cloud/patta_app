@@ -2,90 +2,105 @@ import 'package:get/get.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_endpoints.dart';
 import '../models/slider_model.dart';
-import '../../products/models/product_model.dart';
+import '../../products/controllers/products_controller.dart';
+import '../../products/models/product_query.dart';
 
 class HomeController extends GetxController {
-  // Observables
+  // ==================== STATE ====================
   final RxBool isLoading = true.obs;
-  final RxBool isSlidersLoading = true.obs;
+  final RxBool isSlidersLoading = false.obs;
+
   final RxList<SliderModel> sliders = <SliderModel>[].obs;
-  final RxList<ProductModel> featuredProducts = <ProductModel>[].obs;
-  final RxList<ProductModel> newArrivals = <ProductModel>[].obs;
-  
+
+  /// 🔥 HOME FEATURED PRODUCTS
+  late final ProductsController featuredProductsController;
+
+  // ==================== LIFECYCLE ====================
   @override
   void onInit() {
     super.onInit();
+
+    /// 🔹 Home için özel ProductsController
+    featuredProductsController = Get.put(
+      ProductsController(
+        initialQuery: const ProductQuery(
+          page: 1,
+          limit: 8,
+          sortBy: 'createdAt',
+          sortOrder: 'DESC',
+        ),
+      ),
+      tag: 'home-featured',
+    );
+
     fetchHomeData();
   }
 
-  /// Fetch all home screen data
+  // ==================== HOME DATA ====================
   Future<void> fetchHomeData() async {
-    isLoading.value = true;
-    
-    await Future.wait([
-      fetchSliders(),
-      fetchFeaturedProducts(),
-    ]);
-    
-    isLoading.value = false;
+    try {
+      isLoading.value = true;
+
+      await Future.wait([
+        fetchSliders(),
+        featuredProductsController.fetchProducts(reset: true),
+      ]);
+    } finally {
+      isLoading.value = false;
+    }
   }
 
-  /// Fetch sliders/banners
+  // ==================== SLIDERS ====================
   Future<void> fetchSliders() async {
     try {
       isSlidersLoading.value = true;
-      
-      final response = await ApiClient.dio.get(ApiEndpoints.getSliders);
-      
-      if (response.statusCode == 200) {
-        final List<dynamic> data = response.data as List<dynamic>;
-        sliders.value = data.map((json) => SliderModel.fromJson(json)).toList();
-        
-        // Sort by order
-        sliders.sort((a, b) => a.order.compareTo(b.order));
-        
-        print('✅ Loaded ${sliders.length} sliders');
+      sliders.clear();
+
+      /// 🔴 SABİT HOME SLIDER ID
+      const String homeSliderId = 'b2878975-d347-4817-a3f7-1dd635ebe626';
+
+      final response = await ApiClient.dio.get(
+        ApiEndpoints.getSliderById(homeSliderId),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data as Map<String, dynamic>;
+        final List slides = data['slides'] ?? [];
+
+        sliders.assignAll(
+          slides.map(
+                (slide) => SliderModel(
+              id: data['id']?.toString() ?? '',
+              title: data['title'] ?? '',
+              subtitle: slide['text'],
+              imageUrl: slide['image'] ?? '',
+              link: slide['link'],
+              isActive: data['isActive'] ?? true,
+              createdAt: DateTime.now(),
+            ),
+          ),
+        );
+
+        print('✅ SLIDERS LOADED: ${sliders.length}');
       }
-    } catch (e) {
-      print('❌ Error fetching sliders: $e');
-      _showError('Failed to load banners');
+    } catch (e, s) {
+      print('❌ SLIDER ERROR: $e');
+      print(s);
+      _showError('Bannerlar yüklenemedi');
     } finally {
       isSlidersLoading.value = false;
     }
   }
 
-  /// Fetch featured products
-  Future<void> fetchFeaturedProducts() async {
-    try {
-      final response = await ApiClient.dio.get(
-        ApiEndpoints.getProducts,
-        queryParameters: {
-          'limit': 10,
-          'isActive': true,
-        },
-      );
-      
-      if (response.statusCode == 200) {
-        final List<dynamic> data = response.data as List<dynamic>;
-        featuredProducts.value = data.map((json) => ProductModel.fromJson(json)).toList();
-        
-        print('✅ Loaded ${featuredProducts.length} featured products');
-      }
-    } catch (e) {
-      print('❌ Error fetching products: $e');
-      _showError('Failed to load products');
-    }
-  }
-
-  /// Pull to refresh
+  // ==================== REFRESH ====================
   Future<void> onRefresh() async {
     await fetchHomeData();
   }
 
-  /// Show error message
+  // ==================== UI ERROR ====================
   void _showError(String message) {
     Get.snackbar(
-      'Error',
+      'Hata',
       message,
       snackPosition: SnackPosition.BOTTOM,
       duration: const Duration(seconds: 3),

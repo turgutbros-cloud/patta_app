@@ -1,19 +1,22 @@
+// lib/features/home/screens/home_screen.dart (güncellenmiş)
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import 'package:patta_shop/shared/widgets/appbar/appbar.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/banner_slider.dart';
-import '../widgets/product_card.dart';
 import '../widgets/category_chip.dart';
+import '../widgets/product_card.dart';
+import '../../../core/routes/app_routes.dart';
 
 class HomeScreen extends GetView<HomeController> {
   const HomeScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final productsController = controller.featuredProductsController;
+
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
@@ -29,17 +32,21 @@ class HomeScreen extends GetView<HomeController> {
             color: AppColors.black,
             child: CustomScrollView(
               slivers: [
-                // App Bar
-                _buildAppBar(),
-                
-                // Category Pills
+                // ESKİ: _buildAppBar()
+                // YENİ:
+                MainAppBar(
+                  onMenuPressed: () {
+                    // Buraya menü açma kodu gelecek
+                  },
+                  onSearchPressed: () {
+                    // Arama sayfasına git
+                    Get.toNamed('/search');
+                  },
+                ),
+
                 _buildCategories(),
-                
-                // Banner Slider
                 _buildBannerSlider(),
-                
-                // Featured Products Grid
-                _buildProductGrid(),
+                _buildProductGrid(productsController),
               ],
             ),
           );
@@ -49,58 +56,10 @@ class HomeScreen extends GetView<HomeController> {
     );
   }
 
-  // ==================== APP BAR ====================
-  Widget _buildAppBar() {
-    return SliverAppBar(
-      floating: true,
-      backgroundColor: AppColors.white,
-      elevation: 0,
-      title: Text(
-        'PATTA',
-        style: AppTextStyles.displaySmall.copyWith(
-          letterSpacing: 2,
-        ),
-      ),
-      centerTitle: true,
-      leading: IconButton(
-        icon: const Icon(Icons.menu, color: AppColors.black),
-        onPressed: () {
-          // TODO: Open drawer/menu
-        },
-      ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.search, color: AppColors.black),
-          onPressed: () {
-            // TODO: Open search
-          },
-        ),
-        Stack(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.shopping_bag_outlined, color: AppColors.black),
-              onPressed: () {
-                Get.toNamed('/cart');
-              },
-            ),
-            Positioned(
-              right: 8,
-              top: 8,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.red,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  // ESKİ _buildAppBar() metodunu SİL:
+  // Widget _buildAppBar() { ... }
 
+  // Diğer metodlar aynı kalacak (_buildCategories, _buildBannerSlider, vs.)
   // ==================== CATEGORIES ====================
   Widget _buildCategories() {
     final categories = [
@@ -111,20 +70,19 @@ class HomeScreen extends GetView<HomeController> {
     ];
 
     return SliverToBoxAdapter(
-      child: Container(
+      child: SizedBox(
         height: 50,
-        margin: const EdgeInsets.only(top: 12),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: categories.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
+          itemBuilder: (_, index) {
             return CategoryChip(
               label: categories[index],
               isSelected: index == 0,
               onTap: () {
-                // TODO: Filter by category
+                // ileride ProductsController.query update edilecek
               },
             );
           },
@@ -133,7 +91,7 @@ class HomeScreen extends GetView<HomeController> {
     );
   }
 
-  // ==================== BANNER SLIDER ====================
+  // ==================== BANNER ====================
   Widget _buildBannerSlider() {
     return SliverToBoxAdapter(
       child: Obx(() {
@@ -141,40 +99,47 @@ class HomeScreen extends GetView<HomeController> {
           return const SizedBox.shrink();
         }
 
-        return Container(
-          margin: const EdgeInsets.symmetric(vertical: 20),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
           child: BannerSlider(sliders: controller.sliders),
         );
       }),
     );
   }
 
-  // ==================== PRODUCT GRID ====================
-  Widget _buildProductGrid() {
+  // ==================== PRODUCTS ====================
+  Widget _buildProductGrid(dynamic productsController) {
     return SliverPadding(
       padding: const EdgeInsets.all(16),
       sliver: Obx(() {
-        if (controller.featuredProducts.isEmpty) {
+        final products = productsController.products;
+
+        if (productsController.isLoading.value && products.isEmpty) {
           return const SliverToBoxAdapter(
             child: Center(
-              child: Text('No products available'),
+              child: CircularProgressIndicator(color: AppColors.black),
             ),
+          );
+        }
+
+        if (products.isEmpty) {
+          return const SliverToBoxAdapter(
+            child: Center(child: Text('Ürün bulunamadı')),
           );
         }
 
         return SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            mainAxisSpacing: 16,
             crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
             childAspectRatio: 0.65,
           ),
           delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final product = controller.featuredProducts[index];
-              return ProductCard(product: product);
+                (_, index) {
+              return ProductCard(product: products[index]);
             },
-            childCount: controller.featuredProducts.length,
+            childCount: products.length,
           ),
         );
       }),
@@ -186,9 +151,7 @@ class HomeScreen extends GetView<HomeController> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: Border(
-          top: BorderSide(color: AppColors.gray200, width: 1),
-        ),
+        border: Border(top: BorderSide(color: AppColors.gray200)),
       ),
       child: SafeArea(
         child: SizedBox(
@@ -196,10 +159,18 @@ class HomeScreen extends GetView<HomeController> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(Icons.home, 'Home', true),
-              _buildNavItem(Icons.grid_view, 'Shop', false),
-              _buildNavItem(Icons.favorite_border, 'Favorites', false),
-              _buildNavItem(Icons.person_outline, 'Profile', false),
+              _navItem(Icons.home, 'Home', true, onTap: () {
+                Get.toNamed(AppRoutes.home);
+              }),
+              _navItem(Icons.grid_view, 'Shop', false, onTap: () {
+                Get.toNamed(AppRoutes.shop);
+              }),
+              _navItem(Icons.favorite_border, 'Favorites', false, onTap: () {
+                Get.toNamed(AppRoutes.favorites);
+              }),
+              _navItem(Icons.person_outline, 'Profile', false, onTap: () {
+                Get.toNamed(AppRoutes.profile);
+              }),
             ],
           ),
         ),
@@ -207,29 +178,25 @@ class HomeScreen extends GetView<HomeController> {
     );
   }
 
-  Widget _buildNavItem(IconData icon, String label, bool isActive) {
-    return InkWell(
-      onTap: () {
-        // TODO: Navigate
-      },
+  Widget _navItem(IconData icon, String label, bool active, {required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            color: isActive ? AppColors.black : AppColors.gray400,
-            size: 24,
-          ),
+          Icon(icon, color: active ? AppColors.black : AppColors.gray400),
           const SizedBox(height: 4),
           Text(
             label,
             style: AppTextStyles.labelSmall.copyWith(
-              color: isActive ? AppColors.black : AppColors.gray400,
+              color: active ? AppColors.black : AppColors.gray400,
             ),
           ),
         ],
       ),
     );
   }
+
+
+
 }
