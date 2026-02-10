@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:patta_shop/core/theme/app_colors.dart';
 import 'package:patta_shop/core/theme/app_text_styles.dart';
 import 'package:patta_shop/shared/widgets/menu/modal_menu_manager.dart';
+import 'package:patta_shop/features/auth/controllers/auth_controller.dart';
 
 class MainAppBar extends StatelessWidget {
   final String title;
@@ -74,6 +75,7 @@ class MainAppBar extends StatelessWidget {
     return null;
   }
 
+// lib/shared/widgets/main_app_bar.dart
   List<Widget> _buildActions() {
     final List<Widget> actionWidgets = [];
 
@@ -123,6 +125,23 @@ class MainAppBar extends StatelessWidget {
       );
     }
 
+    // 💡 User (profil) butonu
+    actionWidgets.add(
+      IconButton(
+        icon: const Icon(Icons.person_outline, color: AppColors.black),
+        onPressed: () {
+          // AuthController üzerinden auth kontrolü yapılabilir
+          final auth = Get.find<AuthController>();
+          if (auth.isAuthenticated) {
+            Get.toNamed('/profile'); // UserScreen route
+          } else {
+            Get.toNamed('/login');
+          }
+        },
+      ),
+    );
+
     return actionWidgets;
   }
+
 }

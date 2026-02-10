@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'variant_model.dart';
 import 'option_model.dart';
+
 
 class ProductModel {
   final String id;
@@ -166,10 +168,17 @@ class ProductModel {
       for (var img in (json['images'] as List)) {
         if (img is Map && img['url'] != null) {
           var url = img['url'].toString();
+
+// localhost için platforma göre düzelt
           if (url.contains('localhost')) {
-            url = url.replaceAll('localhost', '10.0.2.2');
+            if (defaultTargetPlatform == TargetPlatform.android) {
+              url = url.replaceAll('localhost', '10.0.2.2');
+            } else {
+              url = url.replaceAll('localhost', '192.168.1.125'); // iOS veya gerçek cihaz
+            }
           }
           images.add(url);
+
         }
       }
       if (images.isNotEmpty) {
@@ -177,10 +186,11 @@ class ProductModel {
       }
     }
 
-    if (imageUrl.isEmpty) {
-      imageUrl = 'https://via.placeholder.com/400';
+    if (images.isEmpty) {
+      imageUrl = 'assets/images/placeholder.png';
       images = [imageUrl];
     }
+
 
     final bool inStock = (json['stock'] ?? 0) > 0;
     final int stock = (json['stock'] is int

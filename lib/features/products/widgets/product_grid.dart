@@ -39,40 +39,38 @@ class ProductGrid extends GetView<ProductListController> {
       return RefreshIndicator(
         onRefresh: controller.refresh,
         child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            // Load more when reaching bottom
-            if (notification is ScrollEndNotification) {
-              if (notification.metrics.pixels >=
-                  notification.metrics.maxScrollExtent - 200) {
-                if (controller.hasMorePages && !controller.isLoadingMore) {
-                  controller.loadMore();
+            onNotification: (notification) {
+              // Load more when reaching bottom
+              if (notification is ScrollEndNotification) {
+                if (notification.metrics.pixels >=
+                    notification.metrics.maxScrollExtent - 200) {
+                  if (controller.hasMorePages && !controller.isLoadingMore) {
+                    controller.loadMore();
+                  }
                 }
               }
-            }
-            return false;
-          },
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, // 2 sütun
-              childAspectRatio: 0.62, // kartın yüksekliğine göre ayarla
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 16,
-            ),
-            itemCount: controller.products.length,
-            itemBuilder: (context, index) {
-              final product = controller.products[index];
-              return ProductCard(
-                product: product,
-                onQuickAdd: () {
-                  // Quick add işlemi
-                },
-                onFavorite: () {
-                  // Favori ekle
-                },
-              );
+              return false;
             },
-          )
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, // 2 sütun
+                childAspectRatio: 0.62, // kartın yüksekliğine göre ayarla
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 16,
+              ),
+              itemCount: controller.products.length,
+              itemBuilder: (context, index) {
+                final product = controller.products[index];
+                return ProductCard(
+                  product: product,
+                  onQuickAdd: () {
+                    // Quick add işlemi
+                  },
+
+                );
+              },
+            )
 
         ),
       );

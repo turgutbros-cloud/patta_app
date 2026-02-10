@@ -12,19 +12,20 @@ class App extends StatelessWidget {
     return GetMaterialApp(
       title: 'Patta Shop',
       debugShowCheckedModeBanner: false,
-      
+
       // Theme
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
-      
-      // Routes
-      initialRoute: AppRoutes.home,
+
+      // 🚀 BOOTSTRAP ENTRY POINT
+      initialRoute: AppRoutes.splash,
       getPages: AppPages.routes,
-      
+
       // Transitions
       defaultTransition: Transition.cupertino,
       transitionDuration: const Duration(milliseconds: 300),
     );
   }
 }
+

@@ -7,6 +7,8 @@ import '../models/product_list_args.dart';
 import '../widgets/product_list_header.dart';
 import '../widgets/product_filter_bar.dart';
 import '../widgets/product_grid.dart';
+import 'package:patta_shop/features/user/controllers/favorites_controller.dart';
+import 'package:patta_shop/features/user/controllers/user_controller.dart';
 
 class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
@@ -15,11 +17,18 @@ class ProductListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final args = Get.arguments as ProductListArgs? ?? const ProductListArgs();
 
-    // 👇 CONTROLLER'LAR TEK YERDE
     final productController = Get.put(ProductListController());
-    Get.put(CategoryController(), permanent: true);
+    final categoryController = Get.put(CategoryController(), permanent: true);
+    final userController = Get.find<UserController>();
 
     productController.init(args);
+
+    // ✅ FAVORITES CONTROLLER (USER GELİNCE BAŞLAT)
+    userController.user.listen((u) {
+      if (u != null && !Get.isRegistered<FavoritesController>()) {
+        Get.put(FavoritesController(userId: u.id));
+      }
+    });
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -35,3 +44,4 @@ class ProductListScreen extends StatelessWidget {
     );
   }
 }
+

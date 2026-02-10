@@ -35,6 +35,23 @@ class ApiEndpoints {
   static String updateAddress(int id) => '$baseUrl/users/me/addresses/$id';
   static String deleteAddress(int id) => '$baseUrl/users/me/addresses/$id';
 
+  // ================= NOTIFICATIONS =================
+  static const String notificationsBase = '$baseUrl/notifications';
+
+  static const String getPreferences = '$notificationsBase/preferences';
+  static String updatePreferences(String category) => '$notificationsBase/preferences/$category';
+  static const String subscribeWebPush = '$notificationsBase/subscribe/webpush';
+  static const String subscribeFcm = '$notificationsBase/subscribe/fcm';
+  static const String userNotifications = '$notificationsBase/user';
+  static String markAsRead(String id) => '$notificationsBase/$id/read';
+  static const String markAllAsRead = '$notificationsBase/read-all';
+  static String deleteNotification(String id) => '$notificationsBase/$id';
+  static const String deleteAllNotifications = '$notificationsBase';
+  static const String checkDevice = '$notificationsBase/devices/check';
+  static String unregisterDevice(String id) => '$notificationsBase/devices/$id';
+
+
+
   // ================= PRODUCTS =================
   static const String getProducts = '$baseUrl/products';
   static String getProductBySlug(String slug) => '$baseUrl/products/slug/$slug';

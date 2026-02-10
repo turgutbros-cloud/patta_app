@@ -4,39 +4,46 @@ import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../products/models/product_model.dart';
+import 'package:patta_shop/features/user/controllers/favorites_controller.dart';
+import '../../../shared/widgets/buttons/favorite_button.dart';
+import 'package:patta_shop/features/user/controllers/user_controller.dart';
 
 class ProductCard extends StatelessWidget {
   final ProductModel product;
   final VoidCallback? onQuickAdd;
-  final VoidCallback? onFavorite;
 
   const ProductCard({
     Key? key,
     required this.product,
     this.onQuickAdd,
-    this.onFavorite,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Kullanıcı controller'ı
+    final userController = Get.find<UserController>();
+
+    // FavoritesController varsa al, yoksa null
+    FavoritesController? favoritesController;
+    if (Get.isRegistered<FavoritesController>()) {
+      favoritesController = Get.find<FavoritesController>();
+    }
+
     return GestureDetector(
       onTap: () {
         Get.toNamed('/product/${product.slug}');
       },
       child: Container(
-        constraints: BoxConstraints(
-          maxHeight: 340, // Maksimum yükseklik ekleyelim
-        ),
+        constraints: const BoxConstraints(maxHeight: 340),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // BURAYI DEĞİŞTİR: min yap
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Product Image Container
-            Expanded( // BURAYA Expanded ekle
+            Expanded(
               child: Stack(
                 children: [
                   // Product Image
@@ -117,32 +124,11 @@ class ProductCard extends StatelessWidget {
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: GestureDetector(
-                      onTap: onFavorite ?? () {},
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.favorite_border,
-                          size: 16,
-                          color: AppColors.gray700,
-                        ),
-                      ),
-                    ),
+                    child: FavoriteButton(productId: product.id),
                   ),
 
-                  // Quick Add Button (Bottom)
+
+                  // Quick Add Button
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -160,16 +146,16 @@ class ProductCard extends StatelessWidget {
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
+                          children: const [
+                            Icon(
                               Icons.add,
                               size: 16,
                               color: Colors.white,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'Quick Add',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -184,18 +170,14 @@ class ProductCard extends StatelessWidget {
               ),
             ),
 
-            // Product Info - BU KISMI SABİT YÜKSEKLİKTE YAP
+            // Product Info
             Container(
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-              constraints: BoxConstraints(
-                minHeight: 70, // Minimum yükseklik
-                maxHeight: 90, // Maksimum yükseklik
-              ),
+              constraints: const BoxConstraints(minHeight: 70, maxHeight: 90),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Product Name
                   Flexible(
                     child: Text(
                       product.name,
@@ -209,14 +191,12 @@ class ProductCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-
-                  // Brand Name (if exists)
                   if (product.brand.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Text(
                         product.brand,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w400,
                           color: AppColors.gray600,
@@ -225,11 +205,8 @@ class ProductCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-
-                  // Price Row
                   Row(
                     children: [
-                      // Current Price
                       Text(
                         product.displayPrice,
                         style: const TextStyle(
@@ -238,15 +215,12 @@ class ProductCard extends StatelessWidget {
                           color: AppColors.black,
                         ),
                       ),
-
                       const SizedBox(width: 6),
-
-                      // Compare at price (if exists)
                       if (product.hasDiscount &&
                           product.displayComparePrice != null)
                         Text(
                           product.displayComparePrice!,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
                             color: AppColors.gray500,

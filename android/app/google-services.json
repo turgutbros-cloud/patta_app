@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "95263229658",
+    "project_id": "stilepwa",
+    "storage_bucket": "stilepwa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:95263229658:android:e0a694c6ad682b7a7cc7e3",
+        "android_client_info": {
+          "package_name": "com.example.patta_shop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjGktw8okc9KU1IQKvqXQ9j1fgi4i2dXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
